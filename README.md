@@ -48,3 +48,4 @@ Frontend runs on http://localhost:5173
 - Backend: Railway / Render
 - Frontend: Vercel / Netlify
 - Database: Supabase / Neon PostgreSQL
+# nexus
