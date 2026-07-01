@@ -1,0 +1,10 @@
+import express from 'express';
+import { sendLike, getMatches, getLikesReceived, blockUser, reportUser } from '../controllers/matchController.js';
+import { authenticate } from '../middleware/auth.js';
+const router = express.Router();
+router.post('/like', authenticate, sendLike);
+router.get('/', authenticate, getMatches);
+router.get('/likes', authenticate, getLikesReceived);
+router.post('/block', authenticate, blockUser);
+router.post('/report', authenticate, reportUser);
+export default router;

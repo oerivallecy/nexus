@@ -1,0 +1,10 @@
+import express from 'express';
+import { getPotentialMatches, updateProfile, uploadPhoto, deletePhoto } from '../controllers/userController.js';
+import { authenticate } from '../middleware/auth.js';
+import { upload } from '../middleware/upload.js';
+const router = express.Router();
+router.get('/potential-matches', authenticate, getPotentialMatches);
+router.put('/profile', authenticate, updateProfile);
+router.post('/photos', authenticate, upload.single('photo'), uploadPhoto);
+router.delete('/photos', authenticate, deletePhoto);
+export default router;

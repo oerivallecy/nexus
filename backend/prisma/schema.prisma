@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String
+  age           Int
+  bio           String?
+  gender        String
+  interestedIn  String
+  location      Json
+  photos        String[]
+  interests     String[]
+  verified      Boolean   @default(false)
+  lastActive    DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  sentLikes     Like[]    @relation("SentLikes")
+  receivedLikes Like[]    @relation("ReceivedLikes")
+  matches1      Match[]   @relation("User1Matches")
+  matches2      Match[]   @relation("User2Matches")
+  messages1     Message[] @relation("SenderMessages")
+  messages2     Message[] @relation("ReceiverMessages")
+  reports1      Report[]  @relation("ReporterReports")
+  reports2      Report[]  @relation("ReportedReports")
+  blocks1       Block[]   @relation("BlockerBlocks")
+  blocks2       Block[]   @relation("BlockedBlocks")
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  fromId    String
+  toId      String
+  type      String
+  createdAt DateTime @default(now())
+  
+  from User @relation("SentLikes", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("ReceivedLikes", fields: [toId], references: [id], onDelete: Cascade)
+  
+  @@unique([fromId, toId])
+  @@index([fromId])
+  @@index([toId])
+}
+
+model Match {
+  id        String   @id @default(uuid())
+  user1Id   String
+  user2Id   String
+  createdAt DateTime @default(now())
+  
+  user1 User @relation("User1Matches", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("User2Matches", fields: [user2Id], references: [id], onDelete: Cascade)
+  
+  @@unique([user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  matchId    String
+  senderId   String
+  receiverId String
+  content    String
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  
+  match    Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender   User   @relation("SenderMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User   @relation("ReceiverMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  
+  @@index([matchId])
+  @@index([senderId])
+  @@index([receiverId])
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  reporterId  String
+  reportedId  String
+  reason      String
+  description String?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  
+  reporter User @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported User @relation("ReportedReports", fields: [reportedId], references: [id], onDelete: Cascade)
+  
+  @@index([reporterId])
+  @@index([reportedId])
+}
+
+model Block {
+  id        String   @id @default(uuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  
+  blocker User @relation("BlockerBlocks", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockedBlocks", fields: [blockedId], references: [id], onDelete: Cascade)
+  
+  @@unique([blockerId, blockedId])
+}
