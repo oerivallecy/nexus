@@ -57,8 +57,9 @@ model Match {
   user2Id   String
   createdAt DateTime @default(now())
   
-  user1 User @relation("User1Matches", fields: [user1Id], references: [id], onDelete: Cascade)
-  user2 User @relation("User2Matches", fields: [user2Id], references: [id], onDelete: Cascade)
+  user1    User      @relation("User1Matches", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2    User      @relation("User2Matches", fields: [user2Id], references: [id], onDelete: Cascade)
+  messages Message[]
   
   @@unique([user1Id, user2Id])
   @@index([user1Id])
