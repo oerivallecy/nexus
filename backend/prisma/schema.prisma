@@ -90,7 +90,7 @@ model Report {
   reportedId  String
   reason      String
   description String?
-  status      String   @default("pending")
+  status      ReportStatus  @default("PENDING")
   createdAt   DateTime @default(now())
   
   reporter User @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
